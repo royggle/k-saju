@@ -502,7 +502,6 @@ function setup() {
     result.focus();
     result.scrollIntoView();
   };
-  get("copy").onclick = () => copyText(resultText(),"コピーしました");
   async function copyText(text,message) {
     fallback.hidden = true;
     get("status").textContent = "";
