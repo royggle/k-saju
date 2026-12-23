@@ -345,37 +345,41 @@ function setup() {
     ["year","month","day","hour","minute","unknown"].map(get);
   const dialog = document.querySelector("dialog");
   get("about").onclick = () => dialog.showModal();
-  const today = new Date(Date.now()+9*3600000);
-  const current = today.getUTCFullYear();
-  function fill(select,unit,start,end,step=1) {
-    const previous = select.value;
-    select.replaceChildren(new Option(unit,""));
-    for(let i=start; (end-i)*step>=0; i+=step) {
-      select.add(new Option(String(i).padStart(2,"0")+unit,i));
-    }
-    select.value = previous;
-    if(select.selectedIndex<0) select.selectedIndex=0;
-  }
-  fill(year,"年",Math.min(current,2100),1900,-1);
-  function dates() {
-    fill(month,"月",1,+year.value===current ? today.getUTCMonth()+1 : 12);
-    const limit = +year.value===current && +month.value===today.getUTCMonth()+1
-      ? today.getUTCDate() : new Date(Date.UTC(+year.value||2000,+month.value||1,0)).getUTCDate();
-    fill(day,"日",1,limit);
-  }
-  year.onchange = month.onchange = dates;
-  dates();
-  fill(hour,"時",0,23);
-  fill(minute,"分",0,59);
+  const form = get("birth"), result = get("result");
+  const error = get("birthError");
+  const fields = [year,month,day,hour,minute];
+  const japanToday = () => new Date(Date.now()+9*3600000);
+  year.max = japanToday().getUTCFullYear();
+  form.oninput = () => { error.textContent = ""; };
   unknown.onchange = () => { hour.disabled = minute.disabled = unknown.checked; };
   unknown.onchange();
-  const form = get("birth"), result = get("result");
+
+  function showError(field,message) {
+    error.textContent = message;
+    field.focus();
+  }
   const fallback = document.querySelector("textarea");
   let share;
   form.onsubmit = event => {
     event.preventDefault();
+    const today = japanToday();
+    year.max = today.getUTCFullYear();
+    for (const field of fields) {
+      if (field.disabled) continue;
+      if (!field.validity.valid) {
+        return showError(field,`${field.placeholder}は${field.min}〜${field.max}の整数で入力してください。`);
+      }
+    }
+    const date = new Date(Date.UTC(+year.value,+month.value-1,+day.value));
+    if (date.getUTCDate() !== +day.value) {
+      return showError(day,"存在しない日付です。生年月日を確認してください。");
+    }
+    if (date > today) {
+      return showError(day,"生年月日は今日以前の日付を入力してください。");
+    }
+    error.textContent = "";
     const data = calculate(+year.value,+month.value,+day.value,
-      unknown.checked?null:+hour.value,+minute.value);
+      unknown.checked?null:+hour.value,unknown.checked?0:+minute.value);
     const [name,personality,love] = readings[data.type];
     const title = stems[data.type]+"（"+name+"）タイプ";
     get("type").textContent = title;

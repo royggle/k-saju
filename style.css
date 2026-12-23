@@ -5,8 +5,8 @@ header img{display:block;min-width:0;height:auto}
 header small{white-space:nowrap;line-height:14px}
 .tag{color:#7963aa}
 small{background:#eeeafa;color:#66568c;padding:3px 8px;border-radius:8px;font:12px sans-serif}
-button,select{font:inherit;color:inherit;cursor:pointer}
-button{background:none;border:none;font-weight:bold}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;font-weight:bold}
 header button{white-space:nowrap;margin-left:auto;font-size:13px}
 main{position:relative;padding:0 16px}
 .sky{position:absolute;inset:0 0 auto;height:420px;background:linear-gradient(#dddafa,#f1e3fa 29%,#ffded9 55%,#f6f4ff 90%);z-index:-1}
@@ -27,11 +27,12 @@ h2{font-size:clamp(16px,4.6vw,21px);margin:0 0 22px}
 fieldset{padding:0;border:0;margin:0 0 20px;position:relative;min-width:0}
 legend{padding:0;margin-bottom:9px;font-weight:bold;font-size:14px}
 label{position:absolute;right:0;top:-33px;font-size:13px;cursor:pointer}
-input{accent-color:#68519c;vertical-align:middle;width:16px;height:16px}
+input[type=checkbox]{accent-color:#68519c;vertical-align:middle;width:16px;height:16px}
 .date,.time,#pillars{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
 .time{grid-template-columns:1fr 1fr}
-select{width:100%;min-width:0;background:#faf9ff;border:1px solid #dddbea;height:51px;border-radius:12px;padding:0 6px;font-size:16px}
-select:disabled{opacity:.45}
+input[type=number]{width:100%;min-width:0;background:#faf9ff;border:1px solid #dddbea;height:51px;border-radius:12px;padding:0 6px;font-size:16px}
+input[type=number]:disabled{opacity:.45}
+#birthError{color:#a32945;font-size:14px}
 .primary{border-radius:15px;width:100%;height:56px;background:#25264f;color:white;letter-spacing:.08em;box-shadow:0 5px 12px #27234422;margin-top:6px}
 .primary:hover{background:#484175}
 .note,footer,#status{text-align:center;color:#696780;font-size:12px;margin-top:14px}
@@ -47,7 +48,7 @@ strong{display:block;font: bold 22px serif}
 #copy{margin-top:22px}
 #again{display:block;margin:auto;font-size:13px;text-decoration:underline}
 textarea{width:100%;height:160px}
-@media(min-width:700px){.sky{height:480px}.intro{padding:46px 0 32px}select{padding:0 14px}.card{padding-block:34px}}
+@media(min-width:700px){.sky{height:480px}.intro{padding:46px 0 32px}input[type=number]{padding:0 14px}.card{padding-block:34px}}
 #fortune{margin-top:20px;background:#f6f3ff;border-radius:12px;padding:16px}
 #fortune h3,#fortune dl,#fortune dd{margin:0}
 #fortuneDetail,#fortune dt{color:#68519c;font-size:14px}

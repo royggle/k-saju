@@ -33,13 +33,21 @@
 <h1>韓国式運命診断</h1>
 <p>生まれた日に宿る、あなたの性格と恋愛のかたち。</p>
 </div>
-<form id="birth" class="card">
+<form id="birth" class="card" novalidate>
 <h2>生まれた日を教えてください</h2>
 <fieldset><legend>生年月日 <small>西暦</small></legend>
-<div class="date"><select id="year" aria-label="年" required></select><select id="month" aria-label="月" required></select><select id="day" aria-label="日" required></select></div></fieldset>
+<div class="date">
+<input id="year" type="number" inputmode="numeric" min="1900" placeholder="年" aria-label="年" aria-describedby="birthError" required>
+<input id="month" type="number" inputmode="numeric" min="1" max="12" placeholder="月" aria-label="月" aria-describedby="birthError" required>
+<input id="day" type="number" inputmode="numeric" min="1" max="31" placeholder="日" aria-label="日" aria-describedby="birthError" required>
+</div></fieldset>
 <fieldset><legend>出生時刻</legend>
 <label><input type="checkbox" id="unknown">わからない</label>
-<div class="time"><select id="hour" aria-label="時" required></select><select id="minute" aria-label="分" required></select></div></fieldset>
+<div class="time">
+<input id="hour" type="number" inputmode="numeric" min="0" max="23" placeholder="時" aria-label="時" aria-describedby="birthError" required>
+<input id="minute" type="number" inputmode="numeric" min="0" max="59" placeholder="分" aria-label="分" aria-describedby="birthError" required>
+</div></fieldset>
+<div id="birthError" role="alert"></div>
 <button class="primary">✧　無料で診断する　→</button>
 <div class="note">登録不要 ・ 入力情報は端末内でのみ処理されます</div>
 </form>
