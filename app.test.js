@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {calculate} = require("./app");
+const {calculate,tenGod,dailyFortune} = require("./app");
 
 test("甲子日と四柱の五行", () => {
   const reading = calculate(2000,1,7,0);
@@ -45,3 +45,36 @@ dates.forEach(([d,h,m],i)=>test(`2024年${i+1}月の節入り前後`,()=>{
     assert.deepEqual(result.pillars.slice(0,2),[index<2?"癸卯":"甲辰",months[index]]);
   }
 }));
+
+test("日干ごとに甲から癸までの十神を判定する", () => {
+  const stems = "甲乙丙丁戊己庚辛壬癸";
+  const expected = [
+    "比肩 劫財 食神 傷官 偏財 正財 偏官 正官 偏印 印綬",
+    "劫財 比肩 傷官 食神 正財 偏財 正官 偏官 印綬 偏印",
+    "偏印 印綬 比肩 劫財 食神 傷官 偏財 正財 偏官 正官",
+    "印綬 偏印 劫財 比肩 傷官 食神 正財 偏財 正官 偏官",
+    "偏官 正官 偏印 印綬 比肩 劫財 食神 傷官 偏財 正財",
+    "正官 偏官 印綬 偏印 劫財 比肩 傷官 食神 正財 偏財",
+    "偏財 正財 偏官 正官 偏印 印綬 比肩 劫財 食神 傷官",
+    "正財 偏財 正官 偏官 印綬 偏印 劫財 比肩 傷官 食神",
+    "食神 傷官 偏財 正財 偏官 正官 偏印 印綬 比肩 劫財",
+    "傷官 食神 正財 偏財 正官 偏官 印綬 偏印 劫財 比肩"
+  ];
+  expected.forEach((row,i)=>row.split(" ").forEach((god,j)=>
+    assert.equal(tenGod(stems[i],stems[j]),god,stems[i]+stems[j])));
+});
+
+test("日本時間0時に今日の日柱と十神が切り替わる", () => {
+  const midnight = Date.UTC(2000,0,6,15);
+  assert.equal(dailyFortune("甲",midnight-1).detail,"日柱 癸亥　十神 印綬");
+  assert.equal(dailyFortune("甲",midnight).detail,"日柱 甲子　十神 比肩");
+  assert.equal(dailyFortune("甲",midnight).heading,"今日の運勢（1月7日）");
+});
+
+test("全十神に全体運・恋愛・仕事の文章がある", () => {
+  for (const stem of "甲乙丙丁戊己庚辛壬癸") {
+    const {items} = dailyFortune(stem,Date.UTC(2000,0,7));
+    assert.deepEqual(items.map(([label])=>label),["全体運","恋愛","仕事"]);
+    for (const [,message] of items) assert.ok(message.trim());
+  }
+});

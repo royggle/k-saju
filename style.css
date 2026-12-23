@@ -48,3 +48,7 @@ strong{display:block;font: bold 22px serif}
 #again{display:block;margin:auto;font-size:13px;text-decoration:underline}
 textarea{width:100%;height:160px}
 @media(min-width:700px){.sky{height:480px}.intro{padding:46px 0 32px}select{padding:0 14px}.card{padding-block:34px}}
+#fortune{margin-top:20px;background:#f6f3ff;border-radius:12px;padding:16px}
+#fortune h3,#fortune dl,#fortune dd{margin:0}
+#fortuneDetail,#fortune dt{color:#68519c;font-size:14px}
+#fortune dt{font-weight:bold;margin-top:12px}

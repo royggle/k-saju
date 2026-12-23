@@ -214,6 +214,8 @@ const elements = "木火土金水";
 const mod = (n, base) => ((n % base) + base) % base;
 const pair = (s,b=s) => stems[mod(s,10)] + branches[mod(b,12)];
 
+const dayIndex = date => (date-Date.UTC(2000,0,7))/86400000;
+
 function calculate(year, month, day, hour=null, minute=0) {
   const date = Date.UTC(year, month-1, day);
   if (![year,month,day,minute].every(Number.isInteger) ||
@@ -229,7 +231,7 @@ function calculate(year, month, day, hour=null, minute=0) {
   const annual = year-1984-Number(offset<0);
   const lunarMonth = mod(offset,12);
   // 2000年1月7日が甲子日。現地暦日をUTCで引き算し、0時に日柱を更新。
-  const daily = (date-Date.UTC(2000,0,7))/86400000;
+  const daily = dayIndex(date);
   const slot = Math.floor((hour+1)/2)%12;
   const pillars = [
     pair(annual), pair(annual*2+2+lunarMonth,lunarMonth+2),
@@ -258,7 +260,83 @@ const readings = [
   ["雨","小さな変化を見逃さず、想像を膨らませる人。考えを文章や絵にすると独自の視点が際立ちます。","会話の余韻を大切にします。相手の気持ちを想像しすぎたら、短い質問で確かめてみて。"]
 ];
 
-if (typeof module !== "undefined") module.exports = {calculate};
+// 五行の差は同じ・生じる・剋す・剋される・生じられるの順。各行は同陰陽・異陰陽。
+const gods = [
+  ["比肩","劫財"], ["食神","傷官"], ["偏財","正財"],
+  ["偏官","正官"], ["偏印","印綬"]
+];
+
+function tenGod(dayStem, todayStem) {
+  const a = stems.indexOf(dayStem), b = stems.indexOf(todayStem);
+  if (a<0 || b<0 || dayStem.length!==1 || todayStem.length!==1)
+    throw new RangeError("天干を一文字で指定してください");
+  return gods[mod(Math.floor(b/2)-Math.floor(a/2),5)][(a+b)%2];
+}
+
+const fortunes = {
+  比肩: [
+    "自分のペースがいちばん心地いい日。好きなことに夢中になる時間を作ってみて。",
+    "「私はこれが好き」と素直に話すと、思わぬ共通点が見つかりそう。",
+    "ひとりで集中する時間が味方に。まずは15分、得意な作業からスタート！"
+  ],
+  劫財: [
+    "仲間と一緒なら勢いに乗れそう。やってみたいことを持ち寄って作戦会議を。",
+    "友達を交えたお出かけで、自然な笑顔があなたの魅力を伝えてくれそう。",
+    "得意なことを交換してみて。ふたりで組むと仕上がりにもうひと工夫できそうです。"
+  ],
+  食神: [
+    "今日はおいしいものが元気のもと。お気に入りのおやつでひと息ついて。",
+    "「今度これ食べに行こう！」のひと言が、楽しい約束のきっかけに。",
+    "雑談の中に企画のヒントがありそう。思わず笑った話をメモしてみて。"
+  ],
+  傷官: [
+    "細かな違いに気づくセンスが光る日。小物の色で遊んでみて。",
+    "相手のちょっとした変化に気づいたら、素敵だと思ったところを言葉にしてみよう。",
+    "資料の見出しを短く磨くと、伝えたいことがぐっと鮮明になりそう。"
+  ],
+  偏財: [
+    "人の輪が広がる日。いつもと違うお店に寄ると、楽しい話題を拾えそう。",
+    "相手の趣味に興味を向けてみて。おすすめを聞くうちに会話が弾みそうです。",
+    "別のチームに声をかけると、新しい協力のチャンスが生まれそう。"
+  ],
+  正財: [
+    "小さな積み重ねがうれしい日。続けてきたことを振り返って自分に拍手を！",
+    "いつもの気遣いに「ありがとう」を添えて。温かい気持ちがじんわり伝わりそう。",
+    "予定をひとつずつ片づけるたびに達成感アップ。終わった項目に大きな丸を。"
+  ],
+  偏官: [
+    "思い切った一歩が似合う日。気になっていた体験レッスンをのぞいてみて。",
+    "今日はあなたから誘ってみよう。行きたい場所をひとつ挙げると話が進みそう。",
+    "挑戦したかった役割に手を挙げてみて。持ち前の行動力を発揮できそうです。"
+  ],
+  正官: [
+    "きちんと感が魅力になる日。お気に入りの靴を磨いて軽やかに出かけよう。",
+    "次の約束を丁寧に決める時間も楽しんで。誠実なやり取りが安心感を育てそう。",
+    "段取り上手な一面が光りそう。最初にゴールを共有するとみんなが動きやすくなります。"
+  ],
+  偏印: [
+    "ひらめきが楽しい寄り道を連れてくる日。直感で選んだ一冊を開いてみて。",
+    "ちょっと意外な趣味の話が盛り上がりそう。最近ハマっているものを紹介してみよう。",
+    "いつもの手順を逆から眺めてみて。もっと楽に進めるアイデアが浮かぶかも。"
+  ],
+  印綬: [
+    "学ぶ楽しさに出会えそう。前から気になっていた言葉をひとつ調べてみよう。",
+    "ゆっくり話を聞く姿勢が魅力に。相手の思い出話から新しい一面が見えてきそう。",
+    "先輩の経験談にヒントがありそう。教わったコツをさっそくひとつ試してみて。"
+  ]
+};
+
+function dailyFortune(dayStem, now=Date.now()) {
+  const date = new Date(now+9*3600000);
+  const pillar = pair(dayIndex(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())));
+  const god = tenGod(dayStem,pillar[0]);
+  const heading = `今日の運勢（${date.getUTCMonth()+1}月${date.getUTCDate()}日）`;
+  const detail = `日柱 ${pillar}　十神 ${god}`;
+  const items = ["全体運","恋愛","仕事"].map((label,i)=>[label,fortunes[god][i]]);
+  return {heading,detail,items};
+}
+
+if (typeof module !== "undefined") module.exports = {calculate,tenGod,dailyFortune};
 if (typeof document !== "undefined") setup();
 
 function setup() {
@@ -312,9 +390,15 @@ function setup() {
     const colors = ["#72bda6","#f49298","#e6bd68","#ac9add","#77a8dc"];
     get("balance").innerHTML = data.percentages.map((p,i)=>
       `<div class="row">${elements[i]}<div><span style="width:${p}%;background:${colors[i]}"></span></div>${p}%</div>`).join("");
+    const fortune = dailyFortune(stems[data.type]);
+    get("fortuneTitle").textContent = fortune.heading;
+    get("fortuneDetail").textContent = fortune.detail;
+    get("fortuneItems").innerHTML = fortune.items.map(([label,message])=>
+      `<dt>${label}</dt><dd>${message}</dd>`).join("");
     share = ["K-SAJU｜韓国式運命診断",title,"性格："+personality,"恋愛："+love,
       values.map((p,i)=>labels[i]+" "+p).join("　"),detail,
       data.percentages.map((p,i)=>elements[i]+p+"%").join(" "),
+      fortune.heading,fortune.detail,...fortune.items.map(item=>item.join("：")),
       "※エンターテインメント目的の診断です。"].filter(Boolean).join("\n");
     get("status").textContent = "";
     fallback.hidden = form.hidden = true;
