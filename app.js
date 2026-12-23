@@ -333,7 +333,7 @@ function dailyFortune(dayStem, now=Date.now()) {
   const heading = `今日の運勢（${date.getUTCMonth()+1}月${date.getUTCDate()}日）`;
   const detail = `日柱 ${pillar}　十神 ${god}`;
   const items = ["全体運","恋愛","仕事"].map((label,i)=>[label,fortunes[god][i]]);
-  return {heading,detail,items};
+  return {heading,detail,items,god};
 }
 
 if (typeof module !== "undefined") module.exports = {calculate,tenGod,dailyFortune};
@@ -359,7 +359,44 @@ function setup() {
     field.focus();
   }
   const fallback = document.querySelector("textarea");
-  let share;
+  let share, pending;
+  async function requestReading(payload) {
+    pending?.abort();
+    const controller = new AbortController();
+    pending = controller;
+    const status = get("aiStatus");
+    status.textContent = "AI鑑定を生成中…";
+    const timer = setTimeout(() => controller.abort(),15000);
+    try {
+      const response = await fetch("https://k-saju-ai.k-saju.workers.dev/reading", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      if (!response.ok) return;
+      const {personality,love,advice} = await response.json();
+      if (controller.signal.aborted ||
+          ![personality,love,advice].every(value => typeof value === "string" && value.trim())) return;
+      get("personality").textContent = personality;
+      get("love").textContent = love;
+      get("advice").textContent = advice;
+      get("aiAdvice").hidden = false;
+      if (!fallback.hidden) {
+        fallback.value = share();
+        fallback.select();
+      }
+    } catch {
+      // 通信失敗やタイムアウト時は定型文を維持する。
+    } finally {
+      clearTimeout(timer);
+      if (pending === controller) {
+        status.textContent = "";
+        pending = null;
+      }
+    }
+  }
+
   form.onsubmit = event => {
     event.preventDefault();
     const today = japanToday();
@@ -399,29 +436,35 @@ function setup() {
     get("fortuneDetail").textContent = fortune.detail;
     get("fortuneItems").innerHTML = fortune.items.map(([label,message])=>
       `<dt>${label}</dt><dd>${message}</dd>`).join("");
-    share = ["K-SAJU｜韓国式運命診断",title,"性格："+personality,"恋愛："+love,
+    get("aiAdvice").hidden = true;
+    get("advice").textContent = "";
+    share = () => ["K-SAJU｜韓国式運命診断",title,
+      "性格："+get("personality").textContent,"恋愛："+get("love").textContent,
       values.map((p,i)=>labels[i]+" "+p).join("　"),detail,
       data.percentages.map((p,i)=>elements[i]+p+"%").join(" "),
       fortune.heading,fortune.detail,...fortune.items.map(item=>item.join("：")),
+      get("aiAdvice").hidden ? "" : "今日のアドバイス："+get("advice").textContent,
       "※エンターテインメント目的の診断です。"].filter(Boolean).join("\n");
     get("status").textContent = "";
     fallback.hidden = form.hidden = true;
     result.hidden = false;
     result.focus();
     result.scrollIntoView();
+    requestReading({type:name,pillars:data.pillars,percentages:data.percentages,fortune:fortune.god});
   };
   get("copy").onclick = async () => {
     try {
-      await navigator.clipboard.writeText(share);
+      await navigator.clipboard.writeText(share());
       get("status").textContent = "コピーしました";
     } catch {
       fallback.hidden = false;
-      fallback.value = share;
+      fallback.value = share();
       fallback.select();
       get("status").textContent = "下の文章を選択してコピーしてください";
     }
   };
   get("again").onclick = () => {
+    pending?.abort();
     result.hidden = true;
     form.hidden = false;
     year.focus();
