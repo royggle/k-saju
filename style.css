@@ -1,12 +1,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f6f4ff;color:#22254c;font:15px/1.7 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
 header{display:flex;align-items:center;gap:8px;padding:0 5%;height:66px;background:#fcfbff}
-header b{font: bold 22px Georgia;letter-spacing:1px}
-header span,.tag{color:#7963aa}
+header img{display:block;min-width:0;height:auto}
+header small{white-space:nowrap;line-height:14px}
+.tag{color:#7963aa}
 small{background:#eeeafa;color:#66568c;padding:3px 8px;border-radius:8px;font:12px sans-serif}
 button,select{font:inherit;color:inherit;cursor:pointer}
 button{background:none;border:none;font-weight:bold}
-header button{margin-left:auto;font-size:13px}
+header button{white-space:nowrap;margin-left:auto;font-size:13px}
 main{position:relative;padding:0 16px}
 .sky{position:absolute;inset:0 0 auto;height:420px;background:linear-gradient(#dddafa,#f1e3fa 29%,#ffded9 55%,#f6f4ff 90%);z-index:-1}
 svg{width:100%;height:100%}
