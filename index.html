@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-SAJU｜韓国式運命診断</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<body>
+<header><b><span>✦</span> K-SAJU</b><small>β版</small><button id="about">サジュとは？</button></header>
+<dialog><h2>サジュ（사주）とは？</h2><p>生まれた年・月・日・時の四つの柱から、持ち味や人との関わり方を読み解く韓国の四柱推命です。ここでは生まれた日の天干「日干」をもとに、10タイプからあなたの性格と恋愛傾向を紹介します。</p><p>日本・韓国の標準時（UTC+9）で計算し、日付は午前0時に切り替えます。真太陽時や過去の夏時間の補正は行いません。</p><form method="dialog"><button class="primary">閉じる</button></form></dialog>
+<main>
+<div class="sky" aria-hidden="true">
+<svg viewBox="0 0 1440 480" preserveAspectRatio="none">
+<defs>
+<linearGradient id="far" x2="0" y2="1"><stop stop-color="#beaadd"/><stop offset="1" stop-color="#ffdfde"/></linearGradient>
+<linearGradient id="near" x2="0" y2="1"><stop stop-color="#8277bc"/><stop offset="1" stop-color="#ddd6ff"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#f6f4ff" stop-opacity="0"/><stop offset="1" stop-color="#f6f4ff"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".56" numOctaves="3"/></filter>
+<g id="cloud" fill="#fff" opacity=".68"><rect width="205" height="7" rx="4"/><rect x="48" y="-12" width="130" height="7" rx="4"/><rect x="92" y="12" width="156" height="6" rx="3"/></g>
+</defs>
+<path fill="url(#far)" d="M0 130 Q72 94 151 164 T305 195 Q352 177 397 211 T610 290 H840 Q990 239 1080 196 T1230 173 Q1270 184 1350 122 T1440 107 V480H0Z"/>
+<use href="#cloud" x="124" y="166"/><use href="#cloud" x="1070" y="140"/>
+<path fill="#a59ad6" d="M0 213 Q100 239 176 212 T330 244 T590 320 H860 Q947 310 1024 260 T1200 228 Q1300 240 1440 154 V480H0Z"/>
+<path fill="url(#near)" d="M0 157 C127 191 133 280 275 284 S412 368 600 380 H875 Q992 304 1122 303 C1250 303 1310 200 1440 218 V480H0Z"/>
+<use href="#cloud" x="-57" y="265"/><use href="#cloud" x="1190" y="285"/>
+<path fill="#7368ae" d="M0 286 Q80 281 170 337 T440 417 H990 C1180 410 1330 279 1440 305 V480H0Z"/>
+<rect width="100%" height="100%" filter="url(#grain)" opacity=".11"/>
+<rect y="260" width="100%" height="220" fill="url(#fade)"/>
+</svg></div>
+<div class="intro">
+<div class="moon" aria-hidden="true"><i>✦</i>✧</div>
+<div class="tag">MBTIの次は、サジュ。</div>
+<h1>韓国式運命診断</h1>
+<p>生まれた日に宿る、あなたの性格と恋愛のかたち。</p>
+</div>
+<form id="birth" class="card">
+<h2>生まれた日を教えてください</h2>
+<fieldset><legend>生年月日 <small>西暦</small></legend>
+<div class="date"><select id="year" aria-label="年" required></select><select id="month" aria-label="月" required></select><select id="day" aria-label="日" required></select></div></fieldset>
+<fieldset><legend>出生時刻</legend>
+<label><input type="checkbox" id="unknown">わからない</label>
+<div class="time"><select id="hour" aria-label="時" required></select><select id="minute" aria-label="分" required></select></div></fieldset>
+<button class="primary">✧　無料で診断する　→</button>
+<div class="note">登録不要 ・ 入力情報は端末内でのみ処理されます</div>
+</form>
+<section class="card" id="result" hidden tabindex="-1">
+<div class="tag">あなたの日干タイプ</div><h2 id="type"></h2>
+<h3>性格</h3><p id="personality"></p><h3>恋愛傾向</h3><p id="love"></p>
+<h3>あなたの四柱</h3><div id="pillars"></div><p class="note" id="detail"></p>
+<h3>五行バランス</h3><div id="balance"></div><p class="note">天干と地支を各1点として集計（蔵干は含みません）。</p>
+<button id="copy" class="primary">結果をコピーする</button>
+<div role="status" id="status"></div><textarea hidden readonly aria-label="共有用テキスト"></textarea>
+<button id="again">入力に戻る</button>
+</section>
+</main>
+<footer>本診断はエンターテインメントを目的としています。<br>© K-SAJU</footer>
+</body></html>

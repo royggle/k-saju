@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ff;color:#22254c;font:15px/1.7 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:0 5%;height:66px;background:#fcfbff}
+header b{font: bold 22px Georgia;letter-spacing:1px}
+header span,.tag{color:#7963aa}
+small{background:#eeeafa;color:#66568c;padding:3px 8px;border-radius:8px;font:12px sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:none;font-weight:bold}
+header button{margin-left:auto;font-size:13px}
+main{position:relative;padding:0 16px}
+.sky{position:absolute;inset:0 0 auto;height:420px;background:linear-gradient(#dddafa,#f1e3fa 29%,#ffded9 55%,#f6f4ff 90%);z-index:-1}
+svg{width:100%;height:100%}
+.intro{text-align:center;padding:34px 0 24px}
+.moon{position:relative;margin:0 auto 16px;border-radius:50%;background:linear-gradient(#fff9db,#ffb69f);width:68px;height:68px;box-shadow:0 0 32px #fff6dc;color:#fff;font-size:26px;line-height:1;text-indent:110px}
+.moon:before,.moon:after{content:"";position:absolute;border:1px solid #fff9e7;border-radius:50%;inset:-9px}
+.moon:after{inset:20px -39px;transform:rotate(-18deg)}
+i{position:absolute;left:-52px;bottom:0;text-indent:0;font-style:normal}
+.tag{font-size:13px;font-weight:bold;letter-spacing:.15em;text-align:center}
+h1,h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;text-align:center;letter-spacing:.06em}
+h1{font-size:clamp(32px,9vw,48px);margin:3px 0;line-height:1.5}
+.intro p{margin:0;font-size:clamp(11px,3.3vw,15px)}
+.card,dialog{background:#fff;width:min(100%,504px);margin:auto;border-radius:26px;padding:28px clamp(18px,5vw,40px);box-shadow:0 14px 48px #49357216;border:0;outline:none}
+dialog{width:min(92%,470px)}
+dialog::backdrop{background:#16153677}
+h2{font-size:clamp(16px,4.6vw,21px);margin:0 0 22px}
+fieldset{padding:0;border:0;margin:0 0 20px;position:relative;min-width:0}
+legend{padding:0;margin-bottom:9px;font-weight:bold;font-size:14px}
+label{position:absolute;right:0;top:-33px;font-size:13px;cursor:pointer}
+input{accent-color:#68519c;vertical-align:middle;width:16px;height:16px}
+.date,.time,#pillars{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.time{grid-template-columns:1fr 1fr}
+select{width:100%;min-width:0;background:#faf9ff;border:1px solid #dddbea;height:51px;border-radius:12px;padding:0 6px;font-size:16px}
+select:disabled{opacity:.45}
+.primary{border-radius:15px;width:100%;height:56px;background:#25264f;color:white;letter-spacing:.08em;box-shadow:0 5px 12px #27234422;margin-top:6px}
+.primary:hover{background:#484175}
+.note,footer,#status{text-align:center;color:#696780;font-size:12px;margin-top:14px}
+footer{padding:9px 10px 24px;line-height:2}
+h3{font-size:16px;margin:20px 0 6px}
+p{margin:0}
+#type{font-size:25px;margin:6px 0}
+#pillars{grid-template-columns:repeat(4,1fr)}
+#pillars div{text-align:center;background:#f6f3ff;padding:10px 0;border-radius:12px;font-size:13px}
+strong{display:block;font: bold 22px serif}
+.row{display:grid;grid-template-columns:28px 1fr 58px;align-items:center;text-align:right;gap:12px}
+.row div,.row span{height:10px;background:#f2eff8;border-radius:9px;display:block}
+#copy{margin-top:22px}
+#again{display:block;margin:auto;font-size:13px;text-decoration:underline}
+textarea{width:100%;height:160px}
+@media(min-width:700px){.sky{height:480px}.intro{padding:46px 0 32px}select{padding:0 14px}.card{padding-block:34px}}
