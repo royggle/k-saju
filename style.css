@@ -53,8 +53,12 @@ textarea{width:100%;height:160px}
 #fortune h3,#fortune dl,#fortune dd{margin:0}
 #fortuneDetail,#fortune dt{color:#68519c;font-size:14px}
 #fortune dt{font-weight:bold;margin-top:12px}
-.shareLinks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.shareLinks a,.shareLinks button{display:grid;place-items:center;min-height:44px;border:1px solid #dddbea;border-radius:12px;background:#f6f3ff;color:#484175;font-size:13px;font-weight:bold;text-decoration:none;padding:0}
-.shareLinks a:hover,.shareLinks button:hover{background:#eeeafa}
-@media(max-width:480px){.shareLinks{grid-template-columns:1fr 1fr}}
+.shareLinks{display:flex;justify-content:center;gap:clamp(8px,4vw,22px);margin:16px 0}
+.shareLinks a,.shareLinks button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#000;color:white;padding:0}
+.shareLinks svg{width:26px;height:26px}
+#shareLine{background:#06c755}
+#shareInstagram{background:radial-gradient(circle at 25% 105%,#ffdc80,#f77737 25%,#e1306c 50%,#833ab4 80%,#405de6)}
+.shareLinks a:hover,.shareLinks button:hover{opacity:.85}
+#copyLink{display:block;margin:auto;min-height:44px;border:1px solid #dddbea;border-radius:12px;background:#f6f3ff;color:#484175;font-size:13px;padding:0 20px}
+#copyLink:hover{background:#eeeafa}
 @media(min-width:700px) and (pointer:fine){#nativeShare{display:none}}

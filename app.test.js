@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {calculate,tenGod,dailyFortune,shareOptions} = require("./app");
+const {calculate,tenGod,dailyFortune,shareOptions,shareInstagram} = require("./app");
 
 test("甲子日と四柱の五行", () => {
   const reading = calculate(2000,1,7,0);
@@ -84,13 +84,40 @@ test("SNSと端末共有には日干タイプの短文と固定URLだけを渡�
   const text = "K-SAJUで診断したら甲（大樹）タイプでした！";
   const url = "https://royggle.github.io/k-saju/";
   assert.deepEqual(options.native,{text,url});
+  assert.equal(options.line,"https://line.me/R/msg/text/?"+encodeURIComponent(text+"\n"+url));
+  assert.deepEqual(options.instagram,{text:text+"\n"+url,url:"https://www.instagram.com/"});
   for (const [link,endpoint,params] of [
     [options.x,"https://twitter.com/intent/tweet",{text,url}],
     [options.threads,"https://www.threads.net/intent/post",{text:text+"\n"+url}],
-    [options.line,"https://line.me/R/share",{text:text+"\n"+url}]
   ]) {
     const parsed = new URL(link);
     assert.equal(parsed.origin+parsed.pathname,endpoint);
     assert.deepEqual([...parsed.searchParams],Object.entries(params));
   }
+});
+
+test("Instagramはコピー完了後に投稿先を開く", async () => {
+  const {instagram} = shareOptions("甲（大樹）タイプ");
+  const events = [];
+  const tab = {location:{replace:url=>events.push(url)}};
+  const opened = await shareInstagram(instagram,async (text,message) => {
+    assert.equal(text,instagram.text);
+    assert.match(message,/コピーしました/);
+    await Promise.resolve();
+    events.push("copied");
+    return true;
+  },() => tab);
+  assert.equal(opened,true);
+  assert.equal(tab.opener,null);
+  assert.deepEqual(events,["copied",instagram.url]);
+});
+
+test("Instagramでコピー失敗時は空タブを閉じ、ポップアップ拒否時も手動共有に戻る", async () => {
+  const {instagram} = shareOptions("甲（大樹）タイプ");
+  let closed = false;
+  assert.equal(await shareInstagram(instagram,async () => false,() => ({
+    close() { closed = true; }
+  })),false);
+  assert.equal(closed,true);
+  assert.equal(await shareInstagram(instagram,async () => true,() => null),false);
 });

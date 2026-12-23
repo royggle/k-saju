@@ -339,16 +339,31 @@ function dailyFortune(dayStem, now=Date.now()) {
 function shareOptions(title) {
   const text = `K-SAJUで診断したら${title}でした！`;
   const url = "https://royggle.github.io/k-saju/";
-  const message = encodeURIComponent(text+"\n"+url);
+  const message = text+"\n"+url;
   return {
     native: {text,url},
     x: "https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(url),
-    threads: "https://www.threads.net/intent/post?text="+message,
-    line: "https://line.me/R/share?text="+message
+    threads: "https://www.threads.net/intent/post?text="+encodeURIComponent(message),
+    line: "https://line.me/R/msg/text/?"+encodeURIComponent(message),
+    instagram: {text:message,url:"https://www.instagram.com/"}
   };
 }
 
-if (typeof module !== "undefined") module.exports = {calculate,tenGod,dailyFortune,shareOptions};
+async function shareInstagram({text,url},copyText,openTab) {
+  // コピーを開始し、クリック操作が有効なうちにタブを確保する。
+  const copied = copyText(text,"シェア文をコピーしました。Instagramで貼り付けてください。");
+  const tab = openTab();
+  if (tab) tab.opener = null;
+  if (!await copied) {
+    tab?.close();
+    return false;
+  }
+  if (!tab || tab.closed) return false;
+  tab.location.replace(url);
+  return true;
+}
+
+if (typeof module !== "undefined") module.exports = {calculate,tenGod,dailyFortune,shareOptions,shareInstagram};
 if (typeof document !== "undefined") setup();
 
 function setup() {
@@ -449,6 +464,17 @@ function setup() {
     get("shareX").href = options.x;
     get("shareThreads").href = options.threads;
     get("shareLine").href = options.line;
+    get("shareInstagram").onclick = async () => {
+      const opened = await shareInstagram(options.instagram,copyText,() => window.open("about:blank","_blank"));
+      if (!opened) {
+        const link = document.createElement("a");
+        link.href = options.instagram.url;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.textContent = "Instagramを開く";
+        get("status").append(" ",link);
+      }
+    };
     get("copyLink").onclick = () => copyText(options.native.url,"リンクをコピーしました");
     const nativeShare = get("nativeShare");
     nativeShare.hidden = typeof navigator.share !== "function";
@@ -479,14 +505,17 @@ function setup() {
   get("copy").onclick = () => copyText(resultText(),"コピーしました");
   async function copyText(text,message) {
     fallback.hidden = true;
+    get("status").textContent = "";
     try {
       await navigator.clipboard.writeText(text);
       get("status").textContent = message;
+      return true;
     } catch {
       fallback.hidden = false;
       fallback.value = text;
       fallback.select();
       get("status").textContent = "下の文章を選択してコピーしてください";
+      return false;
     }
   }
   get("again").onclick = () => {
