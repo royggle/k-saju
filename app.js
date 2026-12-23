@@ -359,13 +359,10 @@ function setup() {
     field.focus();
   }
   const fallback = document.querySelector("textarea");
-  let share, pending;
+  const loading = get("aiStatus");
+  let share;
   async function requestReading(payload) {
-    pending?.abort();
     const controller = new AbortController();
-    pending = controller;
-    const status = get("aiStatus");
-    status.textContent = "AI鑑定を生成中…";
     const timer = setTimeout(() => controller.abort(),15000);
     try {
       const response = await fetch("https://k-saju-ai.k-saju.workers.dev/reading", {
@@ -378,27 +375,17 @@ function setup() {
       const {personality,love,advice} = await response.json();
       if (controller.signal.aborted ||
           ![personality,love,advice].every(value => typeof value === "string" && value.trim())) return;
-      get("personality").textContent = personality;
-      get("love").textContent = love;
-      get("advice").textContent = advice;
-      get("aiAdvice").hidden = false;
-      if (!fallback.hidden) {
-        fallback.value = share();
-        fallback.select();
-      }
+      return {personality,love,advice};
     } catch {
-      // 通信失敗やタイムアウト時は定型文を維持する。
+      // 通信失敗やタイムアウト時は定型文を使う。
     } finally {
       clearTimeout(timer);
-      if (pending === controller) {
-        status.textContent = "";
-        pending = null;
-      }
     }
   }
 
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
+    if (form.hidden) return;
     const today = japanToday();
     year.max = today.getUTCFullYear();
     for (const field of fields) {
@@ -419,9 +406,18 @@ function setup() {
       unknown.checked?null:+hour.value,unknown.checked?0:+minute.value);
     const [name,personality,love] = readings[data.type];
     const title = stems[data.type]+"（"+name+"）タイプ";
+    const fortune = dailyFortune(stems[data.type]);
+    form.hidden = true;
+    loading.hidden = false;
+    loading.focus();
+    loading.scrollIntoView();
+    const reading = await requestReading({
+      type:name,pillars:data.pillars,percentages:data.percentages,fortune:fortune.god
+    });
+
     get("type").textContent = title;
-    get("personality").textContent = personality;
-    get("love").textContent = love;
+    get("personality").textContent = reading?.personality ?? personality;
+    get("love").textContent = reading?.love ?? love;
     const labels = ["年柱","月柱","日柱","時柱"];
     const values = data.pillars.map(p=>p||"不明");
     get("pillars").innerHTML = values.map((p,i)=>`<div>${labels[i]}<strong>${p}</strong></div>`).join("");
@@ -431,13 +427,12 @@ function setup() {
     const colors = ["#72bda6","#f49298","#e6bd68","#ac9add","#77a8dc"];
     get("balance").innerHTML = data.percentages.map((p,i)=>
       `<div class="row">${elements[i]}<div><span style="width:${p}%;background:${colors[i]}"></span></div>${p}%</div>`).join("");
-    const fortune = dailyFortune(stems[data.type]);
     get("fortuneTitle").textContent = fortune.heading;
     get("fortuneDetail").textContent = fortune.detail;
     get("fortuneItems").innerHTML = fortune.items.map(([label,message])=>
       `<dt>${label}</dt><dd>${message}</dd>`).join("");
-    get("aiAdvice").hidden = true;
-    get("advice").textContent = "";
+    get("aiAdvice").hidden = !reading;
+    get("advice").textContent = reading?.advice ?? "";
     share = () => ["K-SAJU｜韓国式運命診断",title,
       "性格："+get("personality").textContent,"恋愛："+get("love").textContent,
       values.map((p,i)=>labels[i]+" "+p).join("　"),detail,
@@ -446,11 +441,10 @@ function setup() {
       get("aiAdvice").hidden ? "" : "今日のアドバイス："+get("advice").textContent,
       "※エンターテインメント目的の診断です。"].filter(Boolean).join("\n");
     get("status").textContent = "";
-    fallback.hidden = form.hidden = true;
+    fallback.hidden = loading.hidden = true;
     result.hidden = false;
     result.focus();
     result.scrollIntoView();
-    requestReading({type:name,pillars:data.pillars,percentages:data.percentages,fortune:fortune.god});
   };
   get("copy").onclick = async () => {
     try {
@@ -464,7 +458,6 @@ function setup() {
     }
   };
   get("again").onclick = () => {
-    pending?.abort();
     result.hidden = true;
     form.hidden = false;
     year.focus();

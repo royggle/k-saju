@@ -4,7 +4,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K-SAJU｜韓国式運命診断</title>
 <link rel="stylesheet" href="style.css?v=4">
-<script defer src="app.js?v=4"></script>
+<style>
+#aiStatus { text-align:center }
+#aiStatus::before {
+  content:"";
+  display:block;
+  width:32px;
+  height:32px;
+  margin:0 auto 16px;
+  border:4px solid #e6dff7;
+  border-top-color:#7368ae;
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(1turn) } }
+@media (prefers-reduced-motion:reduce) { #aiStatus::before { animation:none } }
+</style>
+<script defer src="app.js?v=5"></script>
 <body>
 <header><img src="logo.svg" alt="K-SAJU" width="142" height="32"><small>β版</small><button id="about">サジュとは？</button></header>
 <dialog><h2>サジュ（사주）とは？</h2><p>生まれた年・月・日・時の四つの柱から、持ち味や人との関わり方を読み解く韓国の四柱推命です。ここでは生まれた日の天干「日干」をもとに、10タイプからあなたの性格と恋愛傾向を紹介します。</p><p>日本・韓国の標準時（UTC+9）で計算し、日付は午前0時に切り替えます。真太陽時や過去の夏時間の補正は行いません。</p><form method="dialog"><button class="primary">閉じる</button></form></dialog>
@@ -51,9 +67,9 @@
 <button class="primary">✧　無料で診断する　→</button>
 <div class="note">登録不要 ・ 生年月日と出生時刻は端末内で計算に使い、AI鑑定のためにタイプ名・四柱・五行の割合・今日の十神を外部APIに送信します。</div>
 </form>
+<div class="card" id="aiStatus" role="status" tabindex="-1" hidden>AI鑑定を生成中…</div>
 <section class="card" id="result" hidden tabindex="-1">
 <div class="tag">あなたの日干タイプ</div><h2 id="type"></h2>
-<small id="aiStatus" role="status"></small>
 <h3>性格</h3><p id="personality"></p><h3>恋愛傾向</h3><p id="love"></p>
 <section id="fortune"><h3 id="fortuneTitle"></h3><p id="fortuneDetail"></p><dl id="fortuneItems"></dl>
 <dl id="aiAdvice" hidden><dt>今日のアドバイス</dt><dd id="advice"></dd></dl></section>
