@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {calculate,tenGod,dailyFortune} = require("./app");
+const {calculate,tenGod,dailyFortune,shareOptions} = require("./app");
 
 test("甲子日と四柱の五行", () => {
   const reading = calculate(2000,1,7,0);
@@ -76,5 +76,21 @@ test("全十神に全体運・恋愛・仕事の文章がある", () => {
     const {items} = dailyFortune(stem,Date.UTC(2000,0,7));
     assert.deepEqual(items.map(([label])=>label),["全体運","恋愛","仕事"]);
     for (const [,message] of items) assert.ok(message.trim());
+  }
+});
+
+test("SNSと端末共有には日干タイプの短文と固定URLだけを渡す", () => {
+  const options = shareOptions("甲（大樹）タイプ");
+  const text = "K-SAJUで診断したら甲（大樹）タイプでした！";
+  const url = "https://royggle.github.io/k-saju/";
+  assert.deepEqual(options.native,{text,url});
+  for (const [link,endpoint,params] of [
+    [options.x,"https://twitter.com/intent/tweet",{text,url}],
+    [options.threads,"https://www.threads.net/intent/post",{text:text+"\n"+url}],
+    [options.line,"https://line.me/R/share",{text:text+"\n"+url}]
+  ]) {
+    const parsed = new URL(link);
+    assert.equal(parsed.origin+parsed.pathname,endpoint);
+    assert.deepEqual([...parsed.searchParams],Object.entries(params));
   }
 });

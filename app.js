@@ -336,7 +336,19 @@ function dailyFortune(dayStem, now=Date.now()) {
   return {heading,detail,items,god};
 }
 
-if (typeof module !== "undefined") module.exports = {calculate,tenGod,dailyFortune};
+function shareOptions(title) {
+  const text = `K-SAJUで診断したら${title}でした！`;
+  const url = "https://royggle.github.io/k-saju/";
+  const message = encodeURIComponent(text+"\n"+url);
+  return {
+    native: {text,url},
+    x: "https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(url),
+    threads: "https://www.threads.net/intent/post?text="+message,
+    line: "https://line.me/R/share?text="+message
+  };
+}
+
+if (typeof module !== "undefined") module.exports = {calculate,tenGod,dailyFortune,shareOptions};
 if (typeof document !== "undefined") setup();
 
 function setup() {
@@ -360,7 +372,7 @@ function setup() {
   }
   const fallback = document.querySelector("textarea");
   const loading = get("aiStatus");
-  let share;
+  let resultText;
   async function requestReading(payload) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(),15000);
@@ -433,7 +445,25 @@ function setup() {
       `<dt>${label}</dt><dd>${message}</dd>`).join("");
     get("aiAdvice").hidden = !reading;
     get("advice").textContent = reading?.advice ?? "";
-    share = () => ["K-SAJU｜韓国式運命診断",title,
+    const options = shareOptions(title);
+    get("shareX").href = options.x;
+    get("shareThreads").href = options.threads;
+    get("shareLine").href = options.line;
+    get("copyLink").onclick = () => copyText(options.native.url,"リンクをコピーしました");
+    const nativeShare = get("nativeShare");
+    nativeShare.hidden = typeof navigator.share !== "function";
+    nativeShare.onclick = async () => {
+      get("status").textContent = "";
+      fallback.hidden = true;
+      try {
+        await navigator.share(options.native);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          get("status").textContent = "シェアできませんでした。SNSボタンかリンクコピーをご利用ください。";
+        }
+      }
+    };
+    resultText = () => ["K-SAJU｜韓国式運命診断",title,
       "性格："+get("personality").textContent,"恋愛："+get("love").textContent,
       values.map((p,i)=>labels[i]+" "+p).join("　"),detail,
       data.percentages.map((p,i)=>elements[i]+p+"%").join(" "),
@@ -446,17 +476,19 @@ function setup() {
     result.focus();
     result.scrollIntoView();
   };
-  get("copy").onclick = async () => {
+  get("copy").onclick = () => copyText(resultText(),"コピーしました");
+  async function copyText(text,message) {
+    fallback.hidden = true;
     try {
-      await navigator.clipboard.writeText(share());
-      get("status").textContent = "コピーしました";
+      await navigator.clipboard.writeText(text);
+      get("status").textContent = message;
     } catch {
       fallback.hidden = false;
-      fallback.value = share();
+      fallback.value = text;
       fallback.select();
       get("status").textContent = "下の文章を選択してコピーしてください";
     }
-  };
+  }
   get("again").onclick = () => {
     result.hidden = true;
     form.hidden = false;
